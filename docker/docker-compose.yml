@@ -1,0 +1,33 @@
+# SimStream development environment with Docker Compose
+#
+# UID/GID Matching:
+#   The container user ID automatically matches your host user ID, ensuring that
+#   files created inside the container are readable/writable by your host user.
+#   This is achieved by passing build args that default to USER_ID=1000, GROUP_ID=1000.
+#
+# Usage:
+#   1. RECOMMENDED: Use the helper script (automatically handles UID/GID):
+#      ./compose.sh run -it simstream-dev /bin/bash
+#
+#   2. OR manually set environment variables:
+#      USER_ID=$(id -u) GROUP_ID=$(id -g) docker compose run -it simstream-dev /bin/bash
+#
+#   3. Background mode:
+#      ./compose.sh up -d
+#      ./compose.sh exec simstream-dev /bin/bash
+
+services:
+  simstream-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    image: simstream/dev:latest
+    container_name: simstream_dev
+    volumes:
+      - ..:/home/devuser/workspace:rw
+    working_dir: /home/devuser/workspace
+    tty: true
+    stdin_open: true
